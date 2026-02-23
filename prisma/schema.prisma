@@ -1,0 +1,233 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite does not support Enums, so we use String with @default values or validation in code
+
+model Patient {
+  id           String        @id @default(cuid())
+  name         String
+  phone        String        // Unique constraint might be good here but keeping it loose for now based on previous schema
+  age          Int?
+  gender       String?       // MALE, FEMALE, OTHER
+  appointments Appointment[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  ipadmissions IPAdmission[]
+}
+
+model Doctor {
+  id           String        @id @default(cuid())
+  name         String
+  specialty    String
+  email        String?       @unique
+  available    Boolean       @default(true)
+  startTime    String        @default("09:00")
+  endTime      String        @default("17:00")
+  appointments Appointment[]
+  ipAdmissions IPAdmission[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Appointment {
+  id               String            @id @default(cuid())
+  date             DateTime
+  time             String
+  type             String            // ONLINE, WALKIN
+  status           String            @default("PENDING") // PENDING, CONSULTING, COMPLETED, CANCELLED
+  diagnosis        String?
+  prescription     String?
+  followUpDate     DateTime?
+  labRequest       String?
+  labStatus        String?
+  admissionAdvised Boolean           @default(false)
+  admissionStatus  String            @default("PENDING") // PENDING, ADMITTED, DENIED
+
+  // New Fields for Smart Fulfillment
+  pharmacyPrice  Float  @default(0)
+  labPrice       Float  @default(0)
+  pharmacyStatus String @default("PENDING") // PENDING, DISPENSED
+
+  // Billing Fields
+  paymentStatus String  @default("UNPAID") // UNPAID, PAID
+  paymentMethod String? // CASH, CARD, UPI, etc.
+
+  // AI Agent Fields
+  source        String  @default("MANUAL") // MANUAL, ONLINE_BOT, WEBSITE
+  riskScore     Int?    // 0-100
+
+  patientId String
+  doctorId  String
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor    Doctor  @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date, status])
+  @@index([doctorId, status])
+  @@index([patientId])
+}
+
+model BotLog {
+  id                 String   @id @default(cuid())
+  patientId          String? // Can link to Patient if known
+  message            String
+  response           String
+  intent             String?
+  sentiment          String?
+  riskScore          Int?
+  summary            String?
+  interventionNeeded Boolean  @default(false)
+  createdAt          DateTime @default(now())
+}
+
+model Medicine {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  price     Float
+  stock     Int
+  unit      String
+  ipMedicines IPMedicine[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LabTest {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  price     Float
+  ipRequests IPLabRequest[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// --- IPD Module ---
+
+model Ward {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // GENERAL, SEMI_PRIVATE, PRIVATE, ICU
+  pricePerDay Float
+  beds        Bed[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Bed {
+  id         String  @id @default(cuid())
+  number     String
+  isOccupied Boolean @default(false)
+  wardId     String
+  ward       Ward    @relation(fields: [wardId], references: [id])
+
+  // Current patient occupying the bed (optional, cleared on discharge)
+  patientId String?
+
+  // Link to current admission (optional)
+  currentAdmissionId String?
+
+  admissions IPAdmission[] // History of admissions in this bed
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([wardId, number])
+}
+
+model IPAdmission {
+  id       String @id @default(cuid())
+  ipNumber String @unique // e.g., IP-2024-001
+
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id])
+
+  doctorId String
+  doctor   Doctor @relation(fields: [doctorId], references: [id])
+
+  bedId String
+  bed   Bed    @relation(fields: [bedId], references: [id])
+
+  admissionDate          DateTime  @default(now())
+  dischargeDate          DateTime?
+  tentativeDischargeDate DateTime?
+
+  type   String // IP, DAY_CARE
+  status String @default("ADMITTED") // ADMITTED, DISCHARGED
+
+  guardianName   String
+  guardianPhone  String
+  advancePayment Float  @default(0)
+  
+  // Billing
+  totalAmount    Float  @default(0) // Final calculated amount
+  paymentStatus  String @default("PENDING") // PENDING, PAID
+  paymentMethod  String? // CASH, CARD, UPI, INSURANCE
+
+  clinicalLogs ClinicalLog[]
+  medicines    IPMedicine[]
+  labRequests  IPLabRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ClinicalLog {
+  id          String      @id @default(cuid())
+  admissionId String
+  admission   IPAdmission @relation(fields: [admissionId], references: [id])
+
+  timestamp  DateTime @default(now())
+  type       String   // VITAL, SUGAR, NOTE, PROCEDURE
+  data       String   // SQLite doesn't have Json type as native but Prisma handles it. Using String for simplicity or Json if supported by Prisma SQLite
+  recordedBy String // Name of staff/doctor
+
+  createdAt DateTime @default(now())
+}
+
+model IPMedicine {
+  id          String      @id @default(cuid())
+  admissionId String
+  admission   IPAdmission @relation(fields: [admissionId], references: [id])
+
+  medicineId String
+  medicine   Medicine @relation(fields: [medicineId], references: [id])
+
+  quantity    Int
+  priceAtTime Float // Store price at time of administration for billing accuracy
+  timestamp   DateTime @default(now())
+}
+
+model IPLabRequest {
+  id          String      @id @default(cuid())
+  admissionId String
+  admission   IPAdmission @relation(fields: [admissionId], references: [id])
+
+  testId String
+  test   LabTest @relation(fields: [testId], references: [id])
+
+  note        String?
+  priceAtTime Float
+  status      String   @default("PENDING") // PENDING, COMPLETED
+  timestamp   DateTime @default(now())
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  session_id String
+  role       String
+  content    String
+  language   String
+  createdAt  DateTime @default(now())
+
+  @@map("chat_messages")
+}
