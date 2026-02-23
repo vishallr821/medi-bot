@@ -1,73 +1,79 @@
-# Welcome to your Lovable project
+# CareBot Connect 🤖🏥
 
-## Project info
+CareBot Connect is an industry-grade, multi-tenant Hospital Management System (HMS) designed to streamline clinical workflows with AI-integrated reception and smart fulfillment capabilities.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 🚀 Vision
+To provide a seamless, AI-powered experience for both healthcare providers and patients, reducing administrative overhead and improving patient outcomes through intelligent automation.
 
-## How can I edit this code?
+## ✨ Key Features
 
-There are several ways of editing your application.
+### 🏥 Core HMS Modules
+- **OPD (Outpatient Department):** Complete patient registration, appointment scheduling, and consulting workflow.
+- **IPD (Inpatient Department):** Ward management, bed allocation, clinical logging (vitals, notes), and discharge processing.
+- **Pharmacy & Lab:** Integrated inventory management, pricing, and fulfillment status tracking.
+- **Billing:** Automated invoice generation for both OPD consultations and IPD stays.
 
-**Use Lovable**
+### 🤖 AI Receptionist (CareBot)
+- **Natural Language Booking:** Patients can book appointments through a conversational interface powered by Groq (LLM).
+- **Smart Context Awareness:** Identifies existing patients by phone number and mentions upcoming appointments.
+- **Dynamic Scheduling:** Real-time availability checks against the Prisma/SQLite database.
+- **Manage Appointments:** Supports cancellation and rescheduling via natural language.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+### 🛠️ Technical Excellence
+- **Frontend:** React, TypeScript, Vite, shadcn-ui, and Tailwind CSS.
+- **Backend:** Node.js Express server with SSE (Server-Sent Events) for real-time AI streaming.
+- **Database:** Prisma ORM with SQLite (local-first approach for speed and reliability).
+- **AI Engine:** Groq SDK for high-performance LLM responses.
 
-Changes made via Lovable will be committed automatically to this repo.
+## 🛠️ Tech Stack
+- ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
+- ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+- ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
+- ![Prisma](https://img.shields.io/badge/Prisma-3982CE?style=for-the-badge&logo=Prisma&logoColor=white)
+- ![SQLite](https://img.shields.io/badge/sqlite-%2307405e.svg?style=for-the-badge&logo=sqlite&logoColor=white)
+- ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
 
-**Use your preferred IDE**
+## 🏁 Getting Started
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Prerequisites
+- Node.js (v18+)
+- npm or bun
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### Installation
 
-Follow these steps:
+1. **Clone the repository:**
+   ```sh
+   git clone <YOUR_GIT_URL>
+   cd carebot-connect-main
+   ```
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+2. **Install dependencies:**
+   ```sh
+   npm install
+   ```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+3. **Setup Database:**
+   ```sh
+   npx prisma generate
+   npx prisma db push
+   ```
 
-# Step 3: Install the necessary dependencies.
-npm i
+4. **Environment Variables:**
+   Create a `.env` file and add your Groq API Key:
+   ```env
+   GROQ_API_KEY=your_key_here
+   DATABASE_URL="file:./dev.db"
+   ```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+5. **Start the applications:**
+   - **Frontend (Development):** `npm run dev`
+   - **AI Mock Server:** `npm run mock-server` (Starts on http://localhost:3000)
 
-**Edit a file directly in GitHub**
+## 🏗️ Architecture
+CareBot Connect follows a modern client-server architecture:
+- **Frontend** communicate with the **Express Server** for AI tasks and database operations.
+- The **Express Server** uses **Prisma** to persist data to **SQLite**.
+- AI logic is decoupled, allowing for easy swaps between different LLM providers (currently optimized for Groq).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+---
+Developed with ❤️ for the healthcare community.
