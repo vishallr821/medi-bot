@@ -76,4 +76,4 @@ CareBot Connect follows a modern client-server architecture:
 - AI logic is decoupled, allowing for easy swaps between different LLM providers (currently optimized for Groq).
 
 ---
-Developed with ❤️ for the healthcare community.
+
